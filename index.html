@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proposta Redonda — Mannotec</title>
+<meta name="description" content="Anotações da conversa com o cliente viram proposta comercial pronta a enviar.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#123c2b">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+:root{--bg:#f2f7f4;--card:#fff;--ink:#14231b;--mut:#5d7266;--acc:#177a4c;--acc2:#123c2b;--line:#d8e6dd}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:linear-gradient(135deg,var(--acc2),var(--acc));color:#fff;padding:22px 16px}
+header h1{margin:0;font-size:26px}header p{margin:6px 0 0;opacity:.94;max-width:640px}
+main{max-width:880px;margin:0 auto;padding:16px;display:grid;gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+label{font-weight:650;display:block;margin:12px 0 6px}label:first-child{margin-top:0}
+input,textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:12px;font:inherit;background:#fff}
+textarea{min-height:90px;resize:vertical}
+.hint{color:var(--mut);font-size:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+button{border:0;border-radius:10px;padding:13px 18px;font:inherit;font-weight:700;cursor:pointer;background:var(--acc);color:#fff}
+button.sec{background:#e3efe7;color:var(--acc2)}
+pre{white-space:pre-wrap;background:#f0f7f2;border:1px solid var(--line);border-radius:10px;padding:14px;font:inherit;line-height:1.55}
+.err{color:#a11;font-weight:650}
+footer{color:var(--mut);text-align:center;padding:8px 16px 28px;font-size:14px}
+@media print{header,.no-print{display:none}body{background:#fff}.card{border:0}}
+</style>
+</head>
+<body>
+<header>
+<h1>Proposta Redonda</h1>
+<p>Anotações soltas da conversa com o cliente viram proposta comercial clara: problema, entrega, prazo e preço. Tudo no teu aparelho.</p>
+</header>
+<main>
+<section class="card no-print">
+<label for="profissional">O teu nome / negócio</label>
+<input id="profissional" placeholder="Ex.: Mannotec — Wellison Oliveira">
+<label for="cliente">Cliente</label>
+<input id="cliente" placeholder="Ex.: Café Central, D. Marta">
+<label for="problema">O que o cliente precisa (as tuas anotações)</label>
+<textarea id="problema" placeholder="Ex.: quer cardápio digital com QR nas mesas, atualiza preços sem reimprimir, pedidos pelo WhatsApp"></textarea>
+<label for="entregas">O que vais entregar (uma linha por item)</label>
+<textarea id="entregas" placeholder="Ex.:&#10;Página de cardápio com QR code&#10;Botão de pedido por WhatsApp&#10;Formação de 30 min para atualizar preços"></textarea>
+<label for="prazo">Prazo</label>
+<input id="prazo" placeholder="Ex.: 5 dias úteis após aprovação">
+<label for="preco">Preço (€)</label>
+<input id="preco" inputmode="decimal" placeholder="Ex.: 290">
+<label for="pagamento">Pagamento</label>
+<input id="pagamento" placeholder="Ex.: 50% no início, 50% na entrega, por transferência ou MB Way">
+<label for="validade">Validade da proposta</label>
+<input id="validade" placeholder="Ex.: 15 dias">
+</section>
+<div class="row no-print">
+<button id="gerar">Gerar proposta</button>
+<button class="sec" id="exemplo">Ver com exemplo</button>
+</div>
+<p class="err" id="erro" role="alert"></p>
+<section class="card" id="resultado" hidden>
+<pre id="proposta"></pre>
+<div class="row no-print">
+<button class="sec" data-copy>Copiar proposta</button>
+<button class="sec" onclick="window.print()">Imprimir / guardar PDF</button>
+<button class="sec" id="baixar">Descarregar (.md)</button>
+<button class="sec" id="exportar">Exportar dados (JSON)</button>
+<button class="sec" id="importarBtn">Importar dados</button>
+<input type="file" id="importar" accept="application/json" hidden>
+<button class="sec" id="prompt">Copiar prompt para IA</button>
+</div>
+<p class="hint">Revê preço, prazo e entregas antes de enviar. O prompt serve para uma IA polir o texto sem inventar condições.</p>
+</section>
+</main>
+<footer>Um produto <a href="https://github.com/mannotec">Mannotec</a> · Contacto: nascimentodeoliveirawellison@gmail.com</footer>
+<script>
+const $=id=>document.getElementById(id);
+const CAMPOS=["profissional","cliente","problema","entregas","prazo","preco","pagamento","validade"];
+function gerar(){
+  const v={};CAMPOS.forEach(k=>v[k]=$(k).value.trim());
+  if(!v.cliente||!v.entregas){$("erro").textContent="Preenche pelo menos o cliente e o que vais entregar.";return;}
+  $("erro").textContent="";
+  const itens=v.entregas.split(/\n+/).map(s=>s.trim()).filter(Boolean);
+  const hoje=new Date().toLocaleDateString("pt-PT");
+  $("proposta").textContent=
+"PROPOSTA COMERCIAL\n"+(v.profissional||"")+"\nPara: "+v.cliente+" · "+hoje+"\n\n"+
+"O QUE PERCEBI DA NOSSA CONVERSA\n"+(v.problema||"—")+"\n\n"+
+"O QUE VOU ENTREGAR\n"+itens.map(i=>"• "+i).join("\n")+"\n\n"+
+(v.prazo?"PRAZO\n"+v.prazo+"\n\n":"")+
+(v.preco?"INVESTIMENTO\n"+v.preco.replace(".",",")+" €\n\n":"")+
+(v.pagamento?"PAGAMENTO\n"+v.pagamento+"\n\n":"")+
+"PRÓXIMO PASSO\nSe estiver de acordo, basta responder a esta mensagem com «aceito» e combinamos o início."+
+(v.validade?"\n\nProposta válida por "+v.validade+".":"")+
+"\n\nObrigado pela confiança.\n"+(v.profissional||"");
+  window._prompt="Poli o texto desta proposta comercial em português, mantendo EXATAMENTE preço, prazo, entregas e condições. Não inventes nada. Tom profissional e simples.\n\n"+$("proposta").textContent;
+  $("resultado").hidden=false;$("resultado").scrollIntoView({behavior:"smooth"});
+}
+$("gerar").onclick=gerar;
+$("exemplo").onclick=()=>{$("profissional").value="Mannotec — Wellison Oliveira";$("cliente").value="Café Central, D. Marta";$("problema").value="Quer cardápio digital com QR nas mesas, atualizar preços sem reimprimir e receber pedidos pelo WhatsApp.";$("entregas").value="Página de cardápio com QR code para as mesas\nBotão de pedido por WhatsApp\nFormação de 30 minutos para atualizar preços";$("prazo").value="5 dias úteis após aprovação";$("preco").value="290";$("pagamento").value="50% no início, 50% na entrega, por transferência ou MB Way";$("validade").value="15 dias";gerar();};
+function baixar(nome,texto,tipo){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([texto],{type:tipo}));a.download=nome;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);}
+async function copiar(texto,btn){try{await navigator.clipboard.writeText(texto);const t=btn.textContent;btn.textContent="Copiado ✓";setTimeout(()=>btn.textContent=t,2000);}catch(e){$("erro").textContent="Não consegui copiar automaticamente. Seleciona o texto e copia manualmente.";}}
+document.querySelector("[data-copy]").onclick=e=>copiar($("proposta").textContent,e.target);
+$("baixar").onclick=()=>baixar("proposta.md",$("proposta").textContent,"text/markdown");
+$("exportar").onclick=()=>{const d={};CAMPOS.forEach(k=>d[k]=$(k).value);baixar("proposta-dados.json",JSON.stringify(d,null,2),"application/json");};
+$("importarBtn").onclick=()=>$("importar").click();
+$("importar").onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text());CAMPOS.forEach(k=>{if(d[k]!=null)$(k).value=d[k];});gerar();}catch(_){$("erro").textContent="Ficheiro inválido. Importa um JSON exportado por esta ferramenta.";}};
+$("prompt").onclick=e=>copiar(window._prompt||"",e.target);
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
+</script>
+</body>
+</html>
